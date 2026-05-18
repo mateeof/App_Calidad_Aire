@@ -254,51 +254,70 @@ server <- function (input, output, session){
 
   
 #---- Contaminante Dominante con Botón y Progreso -----
+  # ---- Servidor: Lógica Multicontaminante -----
   
-  # 1. Creamos una variable reactiva vacía
+  # 1. Variable reactiva para almacenar los datos descargados
   resumen_data <- reactiveVal(NULL)
   
-  # 2. Lógica al presionar el botón
+  # 2. Evento del botón para disparar la descarga de datos de la RMCAB
   observeEvent(input$generar_estado, {
-    
-    # Mostramos la barra de progreso en la UI
     withProgress(message = 'Iniciando conexión con RMCAB...', value = 0.1, {
-      
-      # Llamamos a la función enviándole el objeto de progreso
-      res <- get_rmcab_summary(update=setProgress) 
-      
-      # Guardamos el resultado final
+      res <- get_rmcab_summary(update = setProgress) 
       resumen_data(res)
     })
   })
   
-  # 3. Recuadro con el valor del contaminante (Reactivo al botón)
-  output$ica_box_ui <- renderUI({
-    res <- req(resumen_data()) # Solo aparece cuando le das al botón
-    
-    div(style= paste0("background-color: ", res$color, "; padding: 15px 35px; border-radius: 12px; text-align: center; border: 1px solid #FDD835;"),
-        h1(res$val, style="font-size: 3.5rem; font-weight:800; margin:0;"), # Corregida coma por punto y coma en style
-        span("µg/m³ (Promedio)", style = "font-weight: 600; font-size: 1.1rem;")
-    )
-  })
-  
-  # 4. Texto del contaminante dominante
-  output$contaminante_ui <- renderUI({
+  # 3. Renderizado del contenedor dinámico de tarjetas
+  output$contenedor_contaminantes_ui <- renderUI({
     res <- req(resumen_data())
+    contaminantes <- res$items
     
-    div(class="text-center",
-        p("Contaminante Dominante", style = "color: #666; margin-bottom:0; font-size:1.1rem;"),
-        h2(res$pol, style = "font-weight:800; font-size: 3rem; color:#333")
+    lista_tarjetas <- lapply(names(contaminantes), function(nom) {
+      info <- contaminantes[[nom]]
+      
+      # Formateo visual de las etiquetas de los contaminantes
+      nom_display <- toupper(nom)
+      if(nom_display == "PM25")  nom_display <- "PM₂.₅"
+      if(nom_display == "PM10")  nom_display <- "PM₁₀"
+      if(nom_display == "OZONO") nom_display <- "O₃"
+      if(nom_display == "NO2")   nom_display <- "NO₂"
+      if(nom_display == "SO2")   nom_display <- "SO₂"
+      
+      # Unidades de concentración física
+      unidades <- ifelse(nom == "co", "mg/m³", "µg/m³")
+      
+      # Construcción de la tarjeta con el color basado ESTRICTAMENTE en el valor adimensional
+      div(
+        style = paste0(
+          "background-color: ", info$color, "; ",
+          "padding: 15px; ",
+          "border-radius: 12px; ",
+          "text-align: center; ",
+          "box-shadow: 0 4px 10px rgba(0,0,0,0.05); ",
+          "border: 1px solid rgba(0,0,0,0.05); ",
+          "display: flex; flex-direction: column; justify-content: space-between; height: 100%;"
+        ),
+        h5(nom_display, style = "margin-top: 0; font-weight: 800; color: #222;"),
+        
+        # Mostramos la concentración real
+        h3(info$val_concentracion, style = "font-size: 2.2rem; font-weight: 800; margin: 5px 0; color: #111;"),
+        p(unidades, style = "margin-bottom: 8px; font-weight: 500; font-size: 0.8rem; color: #444;"),
+        
+        # Badge inferior que muestra el valor adimensional real calculado
+        div(style = "background: rgba(255,255,255,0.6); padding: 5px 8px; border-radius: 15px; font-weight: 700; font-size: 0.75rem; color: #111;",
+            paste0(info$emoji, " IBOCA: ", info$iboca_adimensional, " (", info$nivel, ")")
+        )
+      )
+    })
+    
+    # Distribución automática en la cuadrícula de bslib
+    layout_column_wrap(
+      width = "140px", 
+      gap = "15px",
+      fixed_width = TRUE,
+      !!!lista_tarjetas
     )
   })
-  
-  # 5. Actualizar estaciones activas
-  output$estaciones_count <- renderText({
-    res <- resumen_data() 
-    if(is.null(res)) return("0 / 19")
-    paste0(res$active, " / 19")
-  })
-
   
 #----LOGICA PAGINA: Variacion Temporal----
 

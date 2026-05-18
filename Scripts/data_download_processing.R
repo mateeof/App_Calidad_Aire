@@ -44,25 +44,20 @@ get_data_clean <- function(aqs, start_date, end_date){
 
 #Obtener el contaminante dominante y su concentracion
 get_rmcab_summary <- function(update = NULL) {
-  # Lista de contaminantes que definiste
-  contaminantes_validos <- c("pm10", "pm25", "co", "no", "no2", "nox", "so2", "ozono")
-  fecha_ayer <- format(Sys.Date()-1, "%d-%m-%Y")
+  # Lista de contaminantes que maneja tu función calcular_iboca
+  contaminantes_validos <- c("pm25", "pm10", "ozono", "no2", "so2", "co")
+  fecha_ayer <- format(Sys.Date() - 1, "%d-%m-%Y")
   
-  # Estaciones para el resumen
   estaciones_lista <- rmcab_aqs$aqs
   all_data <- list()
-  
   n <- length(estaciones_lista)
   
   for(i in 1:n) {
     est <- estaciones_lista[i]
-    
-    # --- MENSAJE PARA LA BARRA DE PROGRESO ---
     if (is.function(update)) {
       update(value = i/n, detail = paste("Descargando estación:", est))
     }
     
-    # Escudo de error individual por estación
     resultado_estacion <- try({
       get_data_clean(aqs = est, start_date = fecha_ayer, end_date = fecha_ayer)
     }, silent = TRUE)
@@ -71,7 +66,9 @@ get_rmcab_summary <- function(update = NULL) {
       temp <- resultado_estacion
       names(temp) <- tolower(names(temp))
       
-      # Filtrado estricto de contaminantes
+      # Homologar la columna si viene con punto de la base de datos (pm2.5 -> pm25)
+      if("pm2.5" %in% names(temp)) names(temp)[names(temp) == "pm2.5"] <- "pm25"
+      
       columnas_presentes <- intersect(names(temp), contaminantes_validos)
       
       if(length(columnas_presentes) > 0) {
@@ -80,29 +77,49 @@ get_rmcab_summary <- function(update = NULL) {
           mutate(across(everything(), ~as.numeric(as.character(.x))))
       }
     }
-    Sys.sleep(0.4) # Pausa para que el mensaje sea legible
+    Sys.sleep(0.3)
   }
   
   if (length(all_data) == 0) return(NULL)
   
-  # Consolidación y promedios
+  # Consolidación general de promedios de concentración de la ciudad
   df_total <- bind_rows(all_data)
-  df_total[is.na(df_total)] <- 0
+  promedios_ciudad <- df_total %>%
+    summarise(across(everything(), ~mean(.x, na.rm = TRUE)))
   
-  promedios <- df_total %>%
-    summarise(across(everything(), ~mean(.x, na.rm = TRUE))) %>%
-    pivot_longer(everything(), names_to = "contaminante", values_to = "valor") %>%
-    filter(valor > 0) %>% 
-    arrange(desc(valor))
+  # Lista para almacenar los resultados procesados con el índice adimensional
+  resumen_contaminantes <- list()
   
-  if (nrow(promedios) == 0) return(NULL)
-  
-  dominante <- promedios[1, ]
+  for(con in contaminantes_validos) {
+    val_conc <- if(con %in% names(promedios_ciudad)) promedios_ciudad[[con]] else NA
+    
+    if(!is.na(val_conc)) {
+      # --- CLAVE DE LA CORRECCIÓN ---
+      # Inicializamos los argumentos vacíos para aislar el contaminante
+      args <- list(pm2.5 = NA, pm10 = NA, ozono = NA, no2 = NA, so2 = NA, co = NA)
+      
+      # Mapeamos el nombre actual al argumento correcto de tu función calcular_iboca
+      param_name <- ifelse(con == "pm25", "pm2.5", con)
+      args[[param_name]] <- val_conc
+      
+      # Calculamos el subíndice adimensional específico para ESTE contaminante
+      sub_iboca_adimensional <- do.call(calcular_iboca, args)
+      
+      # Ahora SÍ evaluamos el color usando el valor adimensional obtenido
+      info_color <- color_iboca(sub_iboca_adimensional)
+      
+      resumen_contaminantes[[con]] <- list(
+        val_concentracion = round(val_conc, 1), # La masa física real medida
+        iboca_adimensional = sub_iboca_adimensional, # El número de 0 a 500
+        nivel = info_color$nivel,
+        color = info_color$color,
+        emoji = info_color$emoji
+      )
+    }
+  }
   
   return(list(
-    val = round(dominante$valor, 1), 
-    pol = toupper(dominante$contaminante), 
-    color = ifelse(dominante$valor > 37, "#FF9800", "#FFEB3B"),
+    items = resumen_contaminantes,
     active = length(all_data)
   ))
 }
@@ -269,9 +286,9 @@ calcular_iboca <- function(pm2.5 = NA, pm10 = NA, ozono = NA,
 color_iboca <- function(iboca) {
   if (is.na(iboca))      return(list(color = "#CCCCCC", nivel = "Sin datos",    emoji = "⚪"))
   if (iboca <= 50)       return(list(color = "#68E045", nivel = "Bajo",         emoji = "🟢"))
-  if (iboca <= 100)      return(list(color = "#FFFE54", nivel = "Moderado",     emoji = "🟡"))
-  if (iboca <= 150)      return(list(color = "#ECBA41", nivel = "Regular",      emoji = "🟠"))
-  if (iboca <= 200)      return(list(color = "#E63527", nivel = "Alto",         emoji = "🔴"))
-  if (iboca <= 300)      return(list(color = "#8F3F97", nivel = "Peligroso",    emoji = "🟣"))
+  if (iboca >= 51 && iboca <= 100)      return(list(color = "#FFFE54", nivel = "Moderado",     emoji = "🟡"))
+  if (iboca >= 101 && iboca <= 150)      return(list(color = "#ECBA41", nivel = "Regular",      emoji = "🟠"))
+  if (iboca >= 151 && iboca <= 200)      return(list(color = "#E63527", nivel = "Alto",         emoji = "🔴"))
+  if (iboca >= 201 && iboca <= 300)      return(list(color = "#8F3F97", nivel = "Peligroso",    emoji = "🟣"))
   return(                 list(color = "#66329A", nivel = "Muy Peligroso",      emoji = "⛔"))
 }
