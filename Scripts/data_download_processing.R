@@ -33,7 +33,7 @@ get_data_clean <- function(aqs, start_date, end_date){
   # Conversion Numerica
   data$ws <- as.numeric(data$ws)
   data$wd <- as.numeric(data$wd)
-  data$date <- as.POSIXct(data$date, tz="UTC")
+  data$date <- as.POSIXct(data$date, tz="America/Bogota")
   # ESCUDO PARA "TRUE/FALSE needed" (Limpiar NAs críticos)
   # Solo dejamos filas que tengan Fecha, Viento y Dirección
   data <- data[!is.na(data$date),]
