@@ -68,9 +68,24 @@ ui <- page_fillable(
       style = "background-color: #ffffff; border-bottom: 2px solid #f0f0f0; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
       position:fixed;top:0;left:0;rigth:0;z-index:2000;height:70px; width:100%",
       
+      div(
+        style = "
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        margin-right: 10px;
+      ",
+        
+        tags$img(
+          src = "LogoAura.png",
+          height = "60px",
+          style = "
+          object-fit: contain;
+          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+        "
+        )
+      ),
       div(class="d-flex align-items-center gap-3",
-          h3("Calidad del Aire en Bogotá", style = "margin: 0 20px 0 0; color: #28a745; font-weight: 800; letter-spacing: -1px;"),
-          
           # Botón Inicio
           actionButton("inicio", "Inicio",
                        icon = icon("home"),

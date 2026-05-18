@@ -5,11 +5,12 @@ ui_inicio <- div(
   # --- SECCIÓN DE BIENVENIDA / EXPLICACIÓN ---
   div(
     style = "max-width: 800px; margin: 0 auto 50px auto; text-align: center;",
-    h1("Bienvenido a ###", 
+    h1("Bienvenido a AURA", 
        style = "font-weight: 800; color: #2E8B57; font-size: 3rem; margin-bottom: 20px;"),
-    p("Te invitamos a explorar, aprender e interactuar con los datos de la calidad del aire en Bogotá. 
-      Descubre qué respiramos hoy a través de herramientas interactivas y profundiza en los fundamentos técnicos
-      que nos permiten entender el entorno ambiental de nuestra ciudad",
+    p("AURA (Análisis Urbano de la Respiración Ambiental) es una plataforma diseñada para explorar, 
+      aprender e interactuar con los datos de la calidad del aire en Bogotá. Descubre qué respiramos hoy 
+      a través de herramientas interactivas y profundiza en los fundamentos técnicos que nos permiten entender
+      el entorno ambiental de nuestra ciudad.",
       style = "font-size: 1.2rem; color: #555; line-height: 1.6;")
   ),
   
