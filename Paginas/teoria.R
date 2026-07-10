@@ -15,31 +15,52 @@ ui_teoria <- div(
       )
   ),
   
-  # --- SECCIÓN 2: LA RED RMCAB (Ancho Completo) ---
-  div(class = "row mb-5 align-items-center",
-      div(class = "col-md-6",
-          h3(bs_icon("geo-alt-fill", class="text-success"), " La Red de Monitoreo (RMCAB)", 
-             style="font-weight:700;"),
-          p("La calidad del aire en Bogotá no es una suposición; es un dato científico. La ", 
-            strong("Red de Monitoreo de Calidad del Aire de Bogotá (RMCAB)"), 
-            " es un sistema de vigilancia operado por la Secretaría de Ambiente."),
-          p("Actualmente, la red cuenta con más de ", strong("20 estaciones automáticas"), 
-            " distribuidas estratégicamente por toda la ciudad, desde Guaymaral en el norte hasta Usme en el sur."),
-          tags$ul(
-            tags$li(strong("Localidades clave:"), " Kennedy, Puente Aranda y Carvajal-Sevillana suelen reportar mayores niveles por su actividad industrial y alto tráfico."),
-            tags$li(strong("Ubicación:"), " Las estaciones están en barrios como Las Ferias, Fontibón, Suba, San Cristóbal y el Tunal."),
-            tags$li(strong("Tecnología:"), " Cada estación tiene sensores de alta precisión que miden contaminantes y variables del clima (viento, lluvia, temperatura).")
-          )
-      ),
-      div(class = "col-md-6 text-center",
-          
-          div(style="background: #E8F5E9; border-radius: 20px; padding: 40px; border: 2px dashed #2E8B57;",
-              bs_icon("broadcast", size = "5rem", class = "text-success mb-3"),
-              h5("Dato en Tiempo Real", style="font-weight:700;"),
-              p("Esta aplicación se conecta con los datos abiertos de la red para procesar la información minuto a minuto.")
-          )
+  # --- SECCIÓN 1: EL IMPACTO EN LA VIDA DIARIA ---
+  h3("El Aire que Respiramos en el Día a Día", class = "mb-4", 
+     style = "font-weight: 700; border-left: 5px solid #2E8B57; padding-left: 15px; margin-top: 30px;"),
+  
+  p("Cada día, un bogotano promedio inhala cerca de 10,000 litros de aire. Los contaminantes invisibles flotan en nuestras calles, afectando directamente nuestra rutina, nuestra salud y el bienestar de quienes nos rodean de formas que muchas veces pasamos por alto.", 
+    style = "font-size: 1.1rem; color: #4a5568; line-height: 1.6; margin-bottom: 25px; max-width: 100%;"),
+  
+  layout_column_wrap(
+    width = 1/3,
+    class = "mb-5 g-4", # g-4 añade un espaciado elegante entre las tarjetas
+    
+    # Tarjeta 1: Movilidad y Exposición
+    card(
+      class = "shadow-sm", style = "border-top: 5px solid #d9534f; border-radius: 15px; height: 100%; background: #ffffff;",
+      card_body(
+        style = "padding: 20px; display: flex; flex-direction: column; justify-content: center;",
+        h5(strong("Movilidad y Exposición"), style = "color: #2d3748; margin-bottom: 12px;"),
+        p("Ya sea que te muevas en TransMilenio, en bicicleta o a pie, los trayectos diarios por vías congestionadas nos exponen directamente a micropartículas pesadas que entran profundamente en el sistema respiratorio.", 
+          style = "font-size: 0.95rem; color: #555; margin-bottom: 0; line-height: 1.5;")
       )
+    ),
+    
+    # Tarjeta 2: Alertas del Cuerpo
+    card(
+      class = "shadow-sm", style = "border-top: 5px solid #5bc0de; border-radius: 15px; height: 100%; background: #ffffff;",
+      card_body(
+        style = "padding: 20px; display: flex; flex-direction: column; justify-content: center;",
+        h5(strong("¿Síntomas o Cansancio?"), style = "color: #2d3748; margin-bottom: 12px;"),
+        p("La resequedad en la garganta, el ardor en los ojos y los dolores de cabeza en días de alto tráfico no son casualidad. Son respuestas inmediatas de tu cuerpo intentando defenderse de los gases e irritantes ambientales.", 
+          style = "font-size: 0.95rem; color: #555; margin-bottom: 0; line-height: 1.5;")
+      )
+    ),
+    
+    # Tarjeta 3: Cuidado Familiar
+    card(
+      class = "shadow-sm", style = "border-top: 5px solid #5cb85c; border-radius: 15px; height: 100%; background: #ffffff;",
+      card_body(
+        style = "padding: 20px; display: flex; flex-direction: column; justify-content: center;",
+        h5(strong("Proteger a los Tuyos"), style = "color: #2d3748; margin-bottom: 12px;"),
+        p("Los niños y los adultos mayores respiran a un ritmo diferente y sus defensas son más vulnerables. Conocer los niveles de contaminación te permite planear actividades al aire libre en horarios y zonas más seguras.", 
+          style = "font-size: 0.95rem; color: #555; margin-bottom: 0; line-height: 1.5;")
+      )
+    )
   ),
+  
+  hr(style = "border-top: 1px solid #eaeaea; margin: 40px 0;"), # Línea divisoria elegante antes de pasar a los villanos,
   
   # --- SECCIÓN 3: CONTAMINANTES
   
@@ -225,5 +246,33 @@ ui_teoria <- div(
         )
       ),
     )
+  ),
+  hr(style = "border-top: 1px solid #eaeaea; margin: 40px 0;"),
+
+  
+  # --- SECCIÓN 3: LA RED RMCAB (Ancho Completo) ---
+  div(class = "row mb-5 align-items-center",
+      div(class = "col-md-6",
+          h3(bs_icon("geo-alt-fill", class="text-success"), " La Red de Monitoreo (RMCAB)", 
+             style="font-weight:700;"),
+          p("La calidad del aire en Bogotá no es una suposición; es un dato científico. La ", 
+            strong("Red de Monitoreo de Calidad del Aire de Bogotá (RMCAB)"), 
+            " es un sistema de vigilancia operado por la Secretaría de Ambiente."),
+          p("Actualmente, la red cuenta con más de ", strong("20 estaciones automáticas"), 
+            " distribuidas estratégicamente por toda la ciudad, desde Guaymaral en el norte hasta Usme en el sur."),
+          tags$ul(
+            tags$li(strong("Localidades clave:"), " Kennedy, Puente Aranda y Carvajal-Sevillana suelen reportar mayores niveles por su actividad industrial y alto tráfico."),
+            tags$li(strong("Ubicación:"), " Las estaciones están en barrios como Las Ferias, Fontibón, Suba, San Cristóbal y el Tunal."),
+            tags$li(strong("Tecnología:"), " Cada estación tiene sensores de alta precisión que miden contaminantes y variables del clima (viento, lluvia, temperatura).")
+          )
+      ),
+      div(class = "col-md-6 text-center",
+          
+          div(style="background: #E8F5E9; border-radius: 20px; padding: 40px; border: 2px dashed #2E8B57;",
+              bs_icon("broadcast", size = "5rem", class = "text-success mb-3"),
+              h5("Dato en Tiempo Real", style="font-weight:700;"),
+              p("Esta aplicación se conecta con los datos abiertos de la red para procesar la información minuto a minuto.")
+          )
+      )
   ),
 )
