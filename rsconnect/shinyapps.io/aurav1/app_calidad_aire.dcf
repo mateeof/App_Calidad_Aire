@@ -1,0 +1,10 @@
+name: app_calidad_aire
+title:
+username: aurav1
+account: aurav1
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17601390
+bundleId: 12251365
+url: https://aurav1.shinyapps.io/app_calidad_aire/
+version: 1
