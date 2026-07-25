@@ -151,7 +151,7 @@ ui <- page_fillable(
             # Columna Central: Créditos y Stack Tecnológico
             div(class = "col-md-4 text-center",
                 p(style = "margin-bottom: 4px; font-size: 0.85rem; color: #4a5568;",
-                  strong("Desarrollado por:"), " Mateo Franco & Natalia Lopez"
+                  strong("Desarrollado por:"), " Mateo Franco - Natalia Lopez - Diana Vega"
                 ),
                 # Stack tecnológico con diseño limpio
                 p(style = "font-size: 0.78rem; color: #718096; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;",
@@ -491,9 +491,8 @@ observeEvent(input$btn_analizar_tv, {
   
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    
-    # URL MODIFICADA (Usando gemini-pro que es la ruta más compatible)
-    url_ia <- "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent"
+    url_ia <- Sys.getenv("GEMINI_API_URL")
+  
     
     # Construcción manual del cuerpo para asegurar compatibilidad total
     cuerpo <- list(
@@ -774,7 +773,7 @@ observeEvent(input$btn_analizar_rp, {
   #Llamada a Gemini
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    url_ia <- "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent"
+    url_ia <- Sys.getenv("GEMINI_API_URL")
     
     prompt_texto <- paste0(
       "Eres un experto en calidad del aire de Bogotá. ",
@@ -1010,9 +1009,7 @@ observeEvent(input$btn_analizar_cor, {
   
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    
-    # URL MODIFICADA (Usando gemini-pro que es la ruta más compatible)
-    url_ia <- "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent"
+    url_ia <- Sys.getenv("GEMINI_API_URL")
     
     # Construcción manual del cuerpo para asegurar compatibilidad total
     cuerpo <- list(
@@ -1498,7 +1495,7 @@ observeEvent(input$btn_analizar_scatter,{
   
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    url_ia <- "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent"
+    url_ia <- Sys.getenv("GEMINI_API_URL")
     
     cuerpo <- list(
       contents = list(
