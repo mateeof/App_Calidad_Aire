@@ -18,6 +18,30 @@ ui_inicio <- div(
   div(
     style = "display: flex; flex-direction: column; align-items: center; gap: 25px;",
     
+    # Botón Teoría (Secundario) - Más grande
+    actionButton(
+      "ir_teoria",
+      label = div(
+        style = "display: flex; align-items: center; text-align: left; width: 100%;",
+        icon("book-open", style = "font-size: 3rem; margin-right: 30px;"),
+        div(
+          div("Fundamentos Teóricos", style = "font-size: 1.8rem; font-weight: 800;"),
+          span("Aprende sobre contaminantes y normatividad", style = "font-weight: 400; font-size: 1rem; opacity: 0.8;")
+        )
+      ),
+      style = "
+        width: 100%; 
+        max-width: 700px; 
+        padding: 45px 50px; 
+        border-radius: 25px; 
+        border: 2px solid #28a745;
+        background: white;
+        color: #28a745;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        cursor: pointer;
+      "
+    ),
     # Botón Análisis (Principal) - Más grande
     actionButton(
       "ir_modulo_analisis",
@@ -42,31 +66,6 @@ ui_inicio <- div(
         cursor: pointer;
       "
     ),
-    
-    # Botón Teoría (Secundario) - Más grande
-    actionButton(
-      "ir_teoria",
-      label = div(
-        style = "display: flex; align-items: center; text-align: left; width: 100%;",
-        icon("book-open", style = "font-size: 3rem; margin-right: 30px;"),
-        div(
-          div("Fundamentos Teóricos", style = "font-size: 1.8rem; font-weight: 800;"),
-          span("Aprende sobre contaminantes y normatividad", style = "font-weight: 400; font-size: 1rem; opacity: 0.8;")
-        )
-      ),
-      style = "
-        width: 100%; 
-        max-width: 700px; 
-        padding: 45px 50px; 
-        border-radius: 25px; 
-        border: 2px solid #28a745;
-        background: white;
-        color: #28a745;
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s ease;
-        cursor: pointer;
-      "
-    )
   ),
   
   # CSS para efectos de movimiento

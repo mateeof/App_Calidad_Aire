@@ -224,7 +224,7 @@ ui_modulos_analisis<-div(
           
           card_body(style = "padding: 20px; background-color: white;",
                     div(style = "min-height: 90px; text-align: center;",
-                        p("¿Que zonas de bogota fueron las mas contaminadas en las ultimas horas?", 
+                        p("¿Que zonas de Bogotá fueron las mas contaminadas en las ultimas horas?", 
                           style = "font-size: 1.1rem; color: #2c3e50; font-weight: 700; margin-bottom: 8px; line-height: 1.2;"),
                         p("Genera un mapa animado donde a partir del IBOCA se logra identificar los niveles de contaminación en la ciudad.", 
                           style = "font-size: 0.95rem; color: #7f8c8d; font-weight: 400;")),
@@ -360,7 +360,7 @@ ui_modulos_analisis<-div(
             div(class = "text-center my-3",
                 style = "border-radius: 10px; padding: 10px; border: 1px solid #CCFBF1;",
                 tags$img(
-                  src = "calendarPlot.png",
+                  src = "CalendarPlot.png",
                   style = "width: 100%; max-height: 180px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));"
                 )
             )
