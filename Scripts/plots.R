@@ -28,10 +28,9 @@ plot_time_variation_pm <- function(data){
   timeVariation(
     data,
     pollutant = contaminantes,
-    normalise = TRUE,
     main      = periodo,
-    xlab      = c("Dia y hora de la semana", "Hora", "Mes", "Semana"),
-    ylab= "Nivel normalizado"
+    xlab      = c("Dia y hora de la semana", "Hora", "Mes", "Semana")
+    #ylab= "Nivel normalizado"
   )
 }
 
@@ -43,10 +42,9 @@ plot_time_variation_o3no2 <- function(data){
   timeVariation(
     data,
     pollutant = contaminantes,
-    normalise = TRUE,
     main = periodo,
-    xlab = c("Dia y hora de la semana", "Hora", "Mes", "Semana"),
-    ylab= "Nivel normalizado"
+    xlab = c("Dia y hora de la semana", "Hora", "Mes", "Semana")
+    #ylab= "Nivel normalizado"
   )
 }
 
@@ -71,7 +69,8 @@ plot_correlation <- function (data){
 }
 
 plot_scatter <- function (data, x,y){
-  res <- scatterPlot(data,x,y,method = "scatter")
+  res <- scatterPlot(data,x,y,method = "scatter" , linear=TRUE)
+  
 }
 
 plot_calendar <- function(data, pollutant, anio, mes){
