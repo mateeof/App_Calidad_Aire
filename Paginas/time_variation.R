@@ -46,7 +46,8 @@ ui_time_variation <- nav_panel_hidden(
           style = "font-size: 0.8rem; color: #64748b; padding-left: 1.2rem; margin-bottom: 8px;",
           tags$li(tags$b("Por hora:"), " variación a lo largo del día."),
           tags$li(tags$b("Por día:"), " variación a lo largo de la semana."),
-          tags$li(tags$b("Por mes:"), " variación a lo largo del año.")
+          tags$li(tags$b("Por mes:"), " variación a lo largo del año."),
+          tags$li(tags$b("Líneas punteadas:"), " límites máximos permisibles de la Resolución 2254 de 2017, del mismo color que el contaminante. La línea de rayas es el límite anual y la de puntos el límite diario (24 h). Los contaminantes sin límite anual ni diario en la norma (O3, CO, NO y NOx) no muestran línea. Son solo una referencia: el cumplimiento real se evalúa con promedios por estación.")
         ),
         
         p(style = "font-size: 0.8rem; color: #475569; margin-bottom: 0;",

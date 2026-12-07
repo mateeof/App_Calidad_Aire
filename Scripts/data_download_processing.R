@@ -197,36 +197,34 @@ media_movil <- function(valores, ventana = 8){
   return(mean(valores[1:ventana], na.rm = TRUE))
 }
 
-calcular_iboca_horario <- function(df_estacion, hora_objetivo){
-  # df_estacion: datos de UNA estación ordenados por fecha descendente
-  # hora_objetivo: POSIXct de la hora que queremos calcular
+calcular_iboca_horario <- function(df_estacion, hora_objetivo, contaminante = NULL){
   
   df_estacion <- df_estacion[order(df_estacion$date, decreasing = TRUE), ]
-  
-  # Filtrar hasta la hora objetivo
-  df_antes <- df_estacion[df_estacion$date <= hora_objetivo, ]
-  
+  df_antes    <- df_estacion[df_estacion$date <= hora_objetivo, ]
   if(nrow(df_antes) == 0) return(NA)
   
-  # PM2.5 y PM10: NowCast 12h
-  pm25_vals <- head(df_antes$`pm2.5`, 12)
-  pm10_vals <- head(df_antes$pm10,    12)
+  # PM2.5 y PM10: NowCast 12 h
+  pm25_nc <- nowcast(head(df_antes$`pm2.5`, 12))
+  pm10_nc <- nowcast(head(df_antes$pm10,    12))
   
-  pm25_nc <- nowcast(pm25_vals)
-  pm10_nc <- nowcast(pm10_vals)
+  # O3 y CO: media 8 h
+  o3_8h <- media_movil(head(df_antes$ozono, 8), 8)
+  co_8h <- media_movil(head(df_antes$co,    8), 8)
   
-  # O3 y CO: media 8h
-  o3_vals <- head(df_antes$ozono, 8)
-  co_vals <- head(df_antes$co,    8)
+  # NO2 y SO2: valor horario
+  no2_1h <- if(is.null(df_antes$no2)) NA_real_ else df_antes$no2[1]
+  so2_1h <- if(is.null(df_antes$so2)) NA_real_ else df_antes$so2[1]
   
-  o3_8h <- media_movil(o3_vals, 8)
-  co_8h <- media_movil(co_vals, 8)
+  vals <- list(pm2.5 = pm25_nc, pm10 = pm10_nc, ozono = o3_8h,
+               no2 = no2_1h, so2 = so2_1h, co = co_8h)
   
-  # NO2 y SO2: valor horario (1h)
-  no2_1h <- df_antes$no2[1]
-  so2_1h <- df_antes$so2[1]
+  # Si se eligió un contaminante, se anulan los demás
+  if(!is.null(contaminante)){
+    vals[setdiff(names(vals), contaminante)] <- NA
+  }
   
-  return(calcular_iboca(pm25_nc, pm10_nc, o3_8h, no2_1h, so2_1h, co_8h))
+  calcular_iboca(vals$pm2.5, vals$pm10, vals$ozono,
+                 vals$no2, vals$so2, vals$co)
 }
 
 # Función para calcular el IBOCA

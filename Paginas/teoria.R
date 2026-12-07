@@ -226,4 +226,155 @@ ui_teoria <- div(
       ),
     )
   ),
+ ##---------seccion 4: Videos explicativos___________________
+ h3("Entiende el aire que respiras", class = "mb-4", 
+    style = "font-weight: 700; border-left: 5px solid #2E8B57; padding-left: 15px;"),
+ div(
+   style = "display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;",
+ card(
+  style = "flex: 0 0 520px; max-width: 520px; border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("play-circle", size = "1.1rem", class = "me-2"),
+         span("Procesos e impactos de la contaminación atmosférica (Ingles)", style = "font-weight: 700; font-size: 1rem;")
+     ),
+     style = "background-color: #D1E6FF; color: black; border: none; padding: 10px;"
+   ),
+   card_body(
+     style = "padding: 10px; background-color: white;",
+     fillable = FALSE,
+     tags$iframe(
+       src = "https://www.youtube.com/embed/bZhH-Cvpnas",
+       style = "width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px;",
+       allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+       referrerpolicy = "strict-origin-when-cross-origin",
+       allowfullscreen = NA
+     )
+   )
+ ),
+ card(
+   style = "flex: 0 0 520px; max-width: 520px; border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("play-circle", size = "1.1rem", class = "me-2"),
+         span("Conceptos sobre la calidad del aire: ¿qué es PM 10 y PM 2,5?", style = "font-weight: 700; font-size: 1rem;")
+     ),
+     style = "background-color: #99D49C; color: black; border: none; padding: 10px;"
+   ),
+   card_body(
+     style = "padding: 10px; background-color: white;",
+     fillable = FALSE,
+     tags$iframe(
+       src = "https://www.youtube.com/embed/CCyUXaUv06k",
+       style = "width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px;",
+       allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+       referrerpolicy = "strict-origin-when-cross-origin",
+       allowfullscreen = NA
+     )
+   )
+ ),
+ card(
+   style = "flex: 0 0 520px; max-width: 520px; border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("play-circle", size = "1.1rem", class = "me-2"),
+         span("Todo lo que debes saber sobre la calidad del aire", style = "font-weight: 700; font-size: 1rem;")
+     ),
+     style = "background-color: #A6DDCF; color: black; border: none; padding: 10px;"
+   ),
+   card_body(
+     style = "padding: 10px; background-color: white;",
+     fillable = FALSE,
+     tags$iframe(
+       src = "https://www.youtube.com/embed/FtKg9zJ6oNQ",
+       style = "width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px;",
+       allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+       referrerpolicy = "strict-origin-when-cross-origin",
+       allowfullscreen = NA
+     )
+   )
+ ),
+ card(
+   style = "flex: 0 0 520px; max-width: 520px; border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("play-circle", size = "1.1rem", class = "me-2"),
+         span("31 minutos - Nota Verde - Contaminación del aire", style = "font-weight: 700; font-size: 1rem;")
+     ),
+     style = "background-color: #9EB0C9; color: black; border: none; padding: 10px;"
+   ),
+   card_body(
+     style = "padding: 10px; background-color: white;",
+     fillable = FALSE,
+     tags$iframe(
+       src = "https://www.youtube.com/embed/9HHxVhZwXoQ",
+       style = "width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px;",
+       allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+       referrerpolicy = "strict-origin-when-cross-origin",
+       allowfullscreen = NA
+     )
+   )
+ ),
+ card(
+   style = "flex: 0 0 520px; max-width: 520px; border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("play-circle", size = "1.1rem", class = "me-2"),
+         span("Efectos sobre la salud de las contaminaciones atmosféricas", style = "font-weight: 700; font-size: 1rem;")
+     ),
+     style = "background-color: #9EB0C9; color: black; border: none; padding: 10px;"
+   ),
+   card_body(
+     style = "padding: 10px; background-color: white;",
+     fillable = FALSE,
+     tags$iframe(
+       src = "https://www.youtube.com/embed/XCFRE6RKOlA",
+       style = "width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px;",
+       allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+       referrerpolicy = "strict-origin-when-cross-origin",
+       allowfullscreen = NA
+     )
+   )
+ ),
+ card(
+   style = "flex: 0 0 520px; max-width: 520px; border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("play-circle", size = "1.1rem", class = "me-2"),
+         span("¿Sabes cómo se hacen las mediciones de la calidad del aire?", style = "font-weight: 700; font-size: 1rem;")
+     ),
+     style = "background-color: #2C6031; color: white; border: none; padding: 10px;"
+   ),
+   card_body(
+     style = "padding: 10px; background-color: white;",
+     fillable = FALSE,
+     tags$iframe(
+       src = "https://www.youtube.com/embed/poAPG-Ek_6E",
+       style = "width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px;",
+       allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+       referrerpolicy = "strict-origin-when-cross-origin",
+       allowfullscreen = NA
+     )
+   )
+ )
+ ),
+ ##---------seccion 5: Asistente  GEMINI___________________
+ h3("Habla con IA y resuelve tus dudas", class = "mb-4", style = "font-weight: 700; border-left: 5px solid #2E8B57; padding-left: 15px;"),
+ card(
+   style = "border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05);",
+   card_header(
+     div(class = "d-flex align-items-center",
+         bs_icon("chat-dots", size = "1.2rem", class = "me-2"),
+         span("Pregúntale a los documentos", style = "font-weight: 700;")),
+     style = "background-color: #2E8B57; color: white; border: none;"
+   ),
+   card_body(
+     textAreaInput("pregunta_docs", NULL, rows = 2, width = "100%",
+                   placeholder = "Escribe tu pregunta sobre calidad del aire..."),
+     actionButton("btn_preguntar_docs", "Preguntar", icon = bs_icon("send"),
+                  style = "background-color: #2E8B57; color: white; border: none; font-weight: 700;"),
+     hr(),
+     withSpinner(uiOutput("respuesta_docs"), type = 4, color = "#2E8B57", size = 0.7)
+   )
+ )
 )
