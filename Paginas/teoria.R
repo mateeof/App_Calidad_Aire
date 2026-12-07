@@ -392,8 +392,20 @@ ui_teoria <- div(
    card_body(
      textAreaInput("pregunta_docs", NULL, rows = 2, width = "100%",
                    placeholder = "Escribe tu pregunta sobre calidad del aire..."),
-     actionButton("btn_preguntar_docs", "Preguntar", icon = bs_icon("send"),
-                  style = "background-color: #2E8B57; color: white; border: none; font-weight: 700;"),
+     div(
+       class = "d-flex flex-wrap gap-2 align-items-center",
+       actionButton("btn_preguntar_docs", "Preguntar", icon = bs_icon("send"),
+                    style = "background-color: #2E8B57; color: white; border: none; font-weight: 700;"),
+       tags$a(
+         href = "https://notebook.google.com/notebook/e7591006-5aaf-4179-8d51-bafb98b6116e?authuser=3",
+         target = "_blank",
+         rel    = "noopener noreferrer",
+         class  = "btn",
+         style  = "background-color: #f0fdf4; color: #166534; border: 1px solid #2E8B57; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;",
+         bs_icon("journal-bookmark"),
+         "Explorar en NotebookLM"
+       )
+     ),
      hr(),
      withSpinner(uiOutput("respuesta_docs"), type = 4, color = "#2E8B57", size = 0.7)
    )
