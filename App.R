@@ -32,12 +32,12 @@ source("Paginas/time_variation.R")
 source("Paginas/rose_pollution.R")
 source("Paginas/cor_plot.R")
 source("Paginas/gif_maker.R")
-source("Paginas/Scatter_plot.R")
+source("Paginas/scatter_plot.R")
 source("Paginas/teoria.R")
 source("Paginas/modulos_analisis.R")
 source("Paginas/estado_actual.R")
 source("Paginas/inicio.R")
-source("Paginas/calendar_plot.R")
+source("Paginas/Calendar_plot.R")
 
 
 # Dataset de Estaciones (Coordenadas aproximadas RMCAB)
@@ -141,27 +141,47 @@ ui <- page_fillable(
   ),
   
   
-
-# --- FOOTER  ---
+# --- FOOTER ---
   tags$footer(
-    style = "background-color: #f8f9fa; padding: 30px 0; border-top: 1px solid #dee2e6; margin-top: 20px;",
+    style = "background-color: #ffffff; padding: 25px 0; border-top: 1px solid #eaeaea; margin-top: 30px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;",
     div(class = "container",
-        div(class = "row align-items-center",
-            # Columna Izquierda: Información de la Red
+        div(class = "row align-items-center g-3", # g-3 añade espaciado responsive entre columnas
+            
+            # Columna Izquierda: Identidad de la App
             div(class = "col-md-4 text-center text-md-start",
-                p(strong("Datos RMCAB"), style = "margin-bottom: 5px;"),
-                p("Red de Monitoreo de Calidad del Aire de Bogotá.", 
-                  style = "font-size: 0.85rem; color: #666;")
+                p(strong("Datos RMCAB"), style = "margin-bottom: 2px; color: #2d3748; font-size: 0.95rem; letter-spacing: -0.3px;"),
+                p("Red de Monitoreo de Calidad del Aire de Bogotá", 
+                  style = "font-size: 0.8rem; color: #718096; margin-bottom: 0;")
             ),
-            # Columna Central: Créditos
+            
+            # Columna Central: Créditos y Stack Tecnológico
             div(class = "col-md-4 text-center",
-                p(strong("Desarrollado por:"), " Andres Franco - Natalia Lopez", style = "margin-bottom: 5px;"),
-                p("© 2026 - Universidad Nacional de Colombia", 
-                  style = "font-size: 0.8rem; color: #999; font-style: italic;")
+                p(style = "margin-bottom: 4px; font-size: 0.85rem; color: #4a5568;",
+                  strong("Desarrollado por:"), " Mateo Franco - Natalia Lopez - Diana Vega"
+                ),
+                # Stack tecnológico con diseño limpio
+                p(style = "font-size: 0.78rem; color: #718096; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;",
+                  span("Potenciado con"),
+                  span("openair", style = "background-color: #edf2f7; color: #2b5c8f; padding: 2px 6px; border-radius: 4px; font-weight: 500; font-size: 0.73rem;"),
+                  span("•"),
+                  span("Gemini IA", style = "background-color: #e8f0fe; color: #1a73e8; padding: 2px 6px; border-radius: 4px; font-weight: 500; font-size: 0.73rem;")
+                ),
+                p("© 2026 — Universidad Nacional de Colombia", 
+                  style = "font-size: 0.75rem; color: #a0aec0; font-weight: 300; margin-bottom: 0;")
             ),
-            # Columna Derecha: Enlaces rápidos (Opcional)
+            
+            # Columna Derecha: Enlaces de navegación limpios
             div(class = "col-md-4 text-center text-md-end",
-                a("Contacto Soporte", href = "mailto:anfrancor@unal.edu.co", style = "color: #2E8B57; text-decoration: none; font-size: 0.9rem;")
+div(class = "col-md-4 text-center text-md-end",
+                div(style = "display: inline-flex; gap: 15px; justify-content: center;",
+                    tags$a("Manual de Usuario", href = "#", 
+                           style = "color: #4a5568; text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color 0.2s;",
+                           onmouseover = "this.style.color='#2E8B57'", onmouseout = "this.style.color='#4a5568'"),
+                    span("|", style = "color: #e2e8f0;"),
+                    tags$a("Soporte", href = "mailto:anfrancor@unal.edu.co", 
+                           style = "color: #4a5568; text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color 0.2s;",
+                           onmouseover = "this.style.color='#2E8B57'", onmouseout = "this.style.color='#4a5568'")
+                )
             )
         )
     )
@@ -523,10 +543,10 @@ observeEvent(input$btn_analizar_tv, {
   datos_json <- jsonlite::toJSON(datos_df)
   
   tryCatch({
-    api_key <- Sys.getenv("GEMINI_API_KEY")
-    
+    api_key <- Sys.getenv("GEMINI_API_KEY")    
     # URL MODIFICADA (Usando gemini-pro que es la ruta más compatible)
     url_ia <- GEMINI_URL
+
     
     # Construcción manual del cuerpo para asegurar compatibilidad total
     cuerpo <- list(
@@ -810,6 +830,7 @@ observeEvent(input$btn_analizar_rp, {
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
     url_ia <- GEMINI_URL
+
     
     prompt_texto <- paste0(
       "Eres un experto en calidad del aire de Bogotá. ",
@@ -1045,8 +1066,6 @@ observeEvent(input$btn_analizar_cor, {
   
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    
-    # URL MODIFICADA (Usando gemini-pro que es la ruta más compatible)
     url_ia <- GEMINI_URL
     
     # Construcción manual del cuerpo para asegurar compatibilidad total
