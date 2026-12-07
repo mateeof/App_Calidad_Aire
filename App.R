@@ -38,6 +38,7 @@ source("Paginas/modulos_analisis.R")
 source("Paginas/estado_actual.R")
 source("Paginas/inicio.R")
 source("Paginas/Calendar_plot.R")
+source("Paginas/theil_sen.R")
 
 
 # Dataset de Estaciones (Coordenadas aproximadas RMCAB)
@@ -137,7 +138,8 @@ ui <- page_fillable(
     nav_panel_hidden("pagina_gif", ui_gif_maker),
     nav_panel_hidden("pagina_scatter", ui_scatter),
     nav_panel_hidden("pagina_estado_actual", ui_estado_actual),
-    nav_panel_hidden("pagina_calendar_plot", ui_calendar_plot)
+    nav_panel_hidden("pagina_calendar_plot", ui_calendar_plot),
+    nav_panel_hidden("pagina_theilsen", ui_theilsen)
   ),
   
   
@@ -213,7 +215,7 @@ server <- function (input, output, session){
   observeEvent(input$ir_scatter,{nav_select("paginas_app", "pagina_scatter")})
   observeEvent(input$ir_estado_actual,{nav_select("paginas_app", "pagina_estado_actual")})
   observeEvent(input$ir_calendar,{nav_select("paginas_app", "pagina_calendar_plot")})
-  
+  observeEvent(input$ir_theilsen, { nav_select("paginas_app", "pagina_theilsen") })
   
   # Lógica para botones de "Volver" 
   observeEvent(input$inicio,{nav_select("paginas_app","inicio")})
@@ -228,6 +230,7 @@ server <- function (input, output, session){
   observeEvent(input$volver_inicio5, { nav_select("paginas_app", "analisis") })
   observeEvent(input$volver_inicio6, { nav_select("paginas_app", "analisis") })
   observeEvent(input$volver_inicio7, { nav_select("paginas_app", "analisis") })
+  observeEvent(input$volver_inicio8, { nav_select("paginas_app", "analisis") })
   #INICIADORES
   observe({
     req(rmcab_aqs)
@@ -247,6 +250,8 @@ server <- function (input, output, session){
     updateSelectInput(session, "Pollutant_x", choices = lista_contaminantes)
     updateSelectInput(session, "Pollutant_y", choices = lista_contaminantes)
     updateSelectInput(session, "pollutant_cal", choices = lista_contaminantes)
+    updateSelectInput(session, "station_ts", choices = rmcab_aqs$aqs)
+    updateSelectInput(session, "pollutant_ts", choices = c("pm10", "pm2.5", "co", "no", "no2", "nox", "so2", "ozono"))
   })
   
   
@@ -1196,14 +1201,19 @@ output$control_gif_ui <- renderUI({
 observeEvent(input$generar_gif, {
   p_sel <- input$pollutant_gif
   req(p_sel)
+  #horas_ventana <- 24
   
-  withProgress(message = "Descargando últimas 24 horas...", value = 0, {
+  withProgress(message = "Descargando datos de ayer...", value = 0, {
     
     incProgress(0.1, detail = "Obteniendo datos recientes...")
     
     # Rango: últimas 24 horas
-    fecha_hoy  <- Sys.Date()
-    fecha_ayer <- Sys.Date() - 1
+    ahora_bogota <- lubridate::with_tz(Sys.time(), "America/Bogota")
+    fecha_hoy    <- as.Date(ahora_bogota)
+    fecha_ayer   <- fecha_hoy - 1
+    # Límites de ayer: 00:00 de ayer hasta 00:00 de hoy
+    inicio_ayer <- as.POSIXct(paste(fecha_ayer, "00:00:00"), tz = "America/Bogota")
+    fin_ayer    <- as.POSIXct(paste(fecha_hoy,  "00:00:00"), tz = "America/Bogota")
     
     # Descargar datos de todas las estaciones
     estaciones_lista <- rmcab_aqs$aqs[!rmcab_aqs$aqs %in% c("Bosa", "Usme")]
@@ -1236,10 +1246,9 @@ observeEvent(input$generar_gif, {
                                       tz = "America/Bogota")
     datos_24h$hora <- format(datos_24h$date, "%Y-%m-%d %H:00")
     
-    # Filtro horas futuras - estas dos líneas deben estar JUNTAS
-    ahora_bogota <- lubridate::with_tz(Sys.time(), "America/Bogota")
+    # Solo los datos de ayer
     datos_24h <- datos_24h %>%
-      filter(date <= ahora_bogota)
+      filter(date >= inicio_ayer, date < fin_ayer)
     # Calcular IBOCA por estación y hora
     horas_unicas <- sort(unique(datos_24h$date_hora))
     
@@ -1261,7 +1270,7 @@ observeEvent(input$generar_gif, {
     }) %>% filter(!is.na(valor), !is.na(lat), !is.na(lon))
     
     if(nrow(datos_horarios) == 0){
-      showNotification("No hay datos válidos para las últimas 24 horas.", type = "warning")
+      showNotification("No hay datos válidos para ayer.", type = "warning")
       return()
     }
     
@@ -1608,7 +1617,34 @@ output$analisis_ia_scatter_out <- renderUI({
   
 })
 
-
+#----LOGICA PAGINA: Theil-Sen----
+output$img_theilsen <- renderUI({
+  req(input$station_ts, input$pollutant_ts)
+  
+  base <- paste0("TheilSen_", gsub(" ", "_", input$station_ts), "_", input$pollutant_ts)
+  
+  todos   <- list.files("www/TheilSen")
+  nombres <- tools::file_path_sans_ext(todos)
+  idx     <- which(tolower(nombres) == tolower(base))
+  
+  if(length(idx) == 0){
+    return(div(
+      style = "text-align:center; padding:40px; color:#888;",
+      p("No hay gráfica disponible para esta combinación.",
+        style = "font-weight:600; margin-bottom:4px;"),
+      p("Es posible que la estación no mida este contaminante.",
+        style = "font-size:0.85rem;")
+    ))
+  }
+  
+  div(
+    style = "text-align:center;",
+    tags$img(
+      src   = paste0("TheilSen/", utils::URLencode(todos[idx[1]])),
+      style = "max-width:100%; height:auto; border-radius:10px;"
+    )
+  )
+})
 #----LOGICA PAGINA: Calendar Plot----
 
 datos_cal <- reactiveVal(NULL)
