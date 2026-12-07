@@ -172,7 +172,6 @@ ui <- page_fillable(
             
             # Columna Derecha: Enlaces de navegación limpios
             div(class = "col-md-4 text-center text-md-end",
-div(class = "col-md-4 text-center text-md-end",
                 div(style = "display: inline-flex; gap: 15px; justify-content: center;",
                     tags$a("Manual de Usuario", href = "#", 
                            style = "color: #4a5568; text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color 0.2s;",
@@ -187,10 +186,6 @@ div(class = "col-md-4 text-center text-md-end",
     )
   )
 )
-
-
-
-
 # ---- SERVIDOR  ----
 
 server <- function (input, output, session){

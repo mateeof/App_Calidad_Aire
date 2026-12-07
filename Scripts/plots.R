@@ -95,13 +95,38 @@ generar_tv_con_norma <- function(data, pollutants, titulo, ylab_txt = NULL) {
     }
     print(sub_plot, position = pos_vec, more = mas_graficos)
   }
-  
-  # 4. Dibujamos directamente los 4 paneles en la cuadrícula de openair (sin usar plot(res))
+  # 4. Dibujamos los 4 paneles primero y al final la leyenda encima (para que lattice no la borre)
   grid::grid.newpage()
-  imprimir_panel(res$plot$day.hour, r_dia,  "24h",   c(0, 0.5, 1, 1),       TRUE)
-  imprimir_panel(res$plot$hour,     r_dia,  "24h",   c(0, 0, 0.33, 0.5),    TRUE)
-  imprimir_panel(p_month,           r_anio, "Anual", c(0.33, 0, 0.67, 0.5), TRUE)
-  imprimir_panel(res$plot$day,      r_dia,  "24h",   c(0.67, 0, 1, 0.5),    FALSE)
+  
+  tiene_leyenda <- length(pollutants) > 1
+  y_top <- if (tiene_leyenda) 0.93 else 1.0
+  
+  imprimir_panel(res$plot$day.hour, r_dia,  "24h",   c(0, y_top * 0.5, 1, y_top),    TRUE)
+  imprimir_panel(res$plot$hour,     r_dia,  "24h",   c(0, 0, 0.33, y_top * 0.5),    TRUE)
+  imprimir_panel(p_month,           r_anio, "Anual", c(0.33, 0, 0.67, y_top * 0.5), TRUE)
+  imprimir_panel(res$plot$day,      r_dia,  "24h",   c(0.67, 0, 1, y_top * 0.5),    FALSE)
+  
+  if (tiene_leyenda) {
+    cols_def  <- c("#F8766D", "#00BFC4")
+    etiquetas <- toupper(pollutants)
+    etiquetas <- gsub("OZONO", "O3", etiquetas)
+    pos_x     <- seq(0.40, 0.58, length.out = length(etiquetas))
+    
+    for (i in seq_along(etiquetas)) {
+      grid::grid.lines(
+        x = grid::unit(c(pos_x[i] - 0.04, pos_x[i] - 0.01), "npc"),
+        y = grid::unit(c(0.965, 0.965), "npc"),
+        gp = grid::gpar(col = cols_def[i], lwd = 3.5)
+      )
+      grid::grid.text(
+        label = etiquetas[i],
+        x = grid::unit(pos_x[i], "npc"),
+        y = grid::unit(0.965, "npc"),
+        just = "left",
+        gp = grid::gpar(col = "#222222", fontsize = 11, fontface = "bold")
+      )
+    }
+  }
   
   invisible(res)
 }
