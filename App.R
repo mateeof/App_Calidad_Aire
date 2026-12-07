@@ -20,6 +20,11 @@ library(terra)
 library(scales)
 library(geodata)
 
+if(file.exists("clave_gemini.R")) source("clave_gemini.R")
+GEMINI_MODELO <- "gemini-3.5-flash-lite"
+GEMINI_URL <- paste0("https://generativelanguage.googleapis.com/v1beta/models/",
+                     GEMINI_MODELO, ":generateContent")
+
 source("Scripts/data_download_processing.R")
 source("Scripts/plots.R")
 source("Scripts/analisis_ia.R")
@@ -51,8 +56,9 @@ my_theme <- bs_theme(
 )
 
 
-
 #--- UI ---
+docs_gemini <- tryCatch(preparar_fragmentos_docs("docs_aprende"), error = function(e) list())
+
 ui <- page_fillable(
   
   #Para que al darle click a los botones salga arriba de la pagina, actualiza el scroll
@@ -180,10 +186,6 @@ ui <- page_fillable(
     )
   )
 )
-
-
-
-
 # ---- SERVIDOR  ----
 
 server <- function (input, output, session){
@@ -240,7 +242,8 @@ server <- function (input, output, session){
     lista_contaminantes <- c("pm10", "pm2.5", "co", "no", "no2", "nox", "so2", "ozono")
     updateSelectInput(session, "pollutant", choices = lista_contaminantes)
     updateSelectInput(session, "pollutant_rose", choices = lista_contaminantes)
-    updateSelectInput(session, "pollutant_gif", choices = lista_contaminantes)
+    updateSelectInput(session, "pollutant_gif",
+                      choices = c("pm2.5", "pm10", "ozono", "no2", "so2", "co"))
     updateSelectInput(session, "Pollutant_x", choices = lista_contaminantes)
     updateSelectInput(session, "Pollutant_y", choices = lista_contaminantes)
     updateSelectInput(session, "pollutant_cal", choices = lista_contaminantes)
@@ -336,6 +339,59 @@ server <- function (input, output, session){
     )
   })
   
+  
+  #----LÓGICA: Asistente de documentos (Aprende)----
+  texto_respuesta_docs <- reactiveVal("")
+  historial_chat_docs  <- reactiveVal(list())
+  
+  observeEvent(input$btn_preguntar_docs, {
+    req(nzchar(trimws(input$pregunta_docs)))
+    
+    if (length(docs_gemini) == 0) {
+      texto_respuesta_docs("No hay documentos cargados en la carpeta docs_aprende.")
+      return()
+    }
+    texto_respuesta_docs("Buscando en los documentos...")
+    
+    # Agregamos la nueva pregunta al historial acumulado
+    nuevo_historial <- append(historial_chat_docs(), list(
+      list(role = "user", text = input$pregunta_docs)
+    ))
+    
+    tryCatch({
+      r <- consultar_docs_gemini(nuevo_historial, docs_gemini, GEMINI_URL)
+      
+      if (!is.null(r$candidates)) {
+        respuesta <- r$candidates[[1]]$content$parts[[1]]$text
+        texto_respuesta_docs(respuesta)
+        
+        # Guardamos la respuesta en el historial para futuras preguntas
+        historial_chat_docs(append(nuevo_historial, list(
+          list(role = "model", text = respuesta)
+        )))
+      } else {
+        texto_respuesta_docs("No se obtuvo respuesta. Intenta de nuevo.")
+      }
+    }, error = function(e) {
+      detalle <- tryCatch(httr2::resp_body_string(e$resp),
+                          error = function(x) "sin detalle")
+      message("Gemini respondió: ", detalle)
+      texto_respuesta_docs(paste("Error al consultar:", e$message))
+    })
+  })
+  
+  output$respuesta_docs <- renderUI({
+    if (texto_respuesta_docs() == "") {
+      p("Escribe una pregunta y presiona 'Preguntar'.",
+        style = "color: #888; font-style: italic;")
+    } else if (texto_respuesta_docs() == "Buscando en los documentos...") {
+      div(style = "color: #2E8B57; font-weight: 600; padding: 10px;",
+          icon("circle-notch", class = "fa-spin"), " Buscando en los documentos...")
+    } else {
+      div(style = "background-color:#f8f9fa; border-left:4px solid #2E8B57; padding:15px; border-radius:4px;",
+          markdown(texto_respuesta_docs()))
+    }
+  })
 #----LOGICA PAGINA: Variacion Temporal----
 
 datos_time_historicos <- reactiveVal(NULL)
@@ -421,57 +477,49 @@ observeEvent(input$generar_time, {
   esta_cargando_time(FALSE)
 })
 #Renderizar la grafica
-output$time_variation_plot<-renderPlot({
+# 1. Gráfica del contaminante elegido en el selector
+output$time_variation_plot <- renderPlot({
   input$generar_time
+  df <- datos_time_historicos()
+  if (is.null(df)) return(NULL)
   
-  df<-datos_time_historicos()
-  if(is.null(df)){
-    return(NULL)
-  }
-  
-  p_sel <- (input$pollutant)
-  s_sel <- (input$station)
+  p_sel <- input$pollutant
+  s_sel <- input$station
   
   shiny::validate(
     shiny::need(!is.null(df), "Por favor, selecciona una estación y haz clic en 'Generar Gráfica'"),
     shiny::need(is.data.frame(df), "Hubo un problema técnico al procesar los datos"),
-    shiny::need(nrow(df)>0,"La RMCAB no devolvió datos para esta estación en estas fechas."),
-    shiny::need(input$pollutant %in% names (df), paste("La estacion", s_sel, "no mide", p_sel))
+    shiny::need(nrow(df) > 0, "La RMCAB no devolvió datos para esta estación en estas fechas."),
+    shiny::need(p_sel %in% names(df), paste("La estación", s_sel, "no mide", p_sel))
   )
-  #Intentat graficas
+  
   tryCatch({
-    res<-plot_time_variation(data = df,pollutant = p_sel)
+    res <- plot_time_variation(data = df, pollutant = p_sel)
     v_res_tv_objeto(res)
-    return(res)
-  }, error= function(e){
+  }, error = function(e) {
     v_res_tv_objeto(NULL)
     validate("Error de graficación: No hay suficientes datos válidos para este contaminante")
   })
-  
 })
 
+# 2. Gráfica aparte: PM10 y PM2.5
 output$time_variation_pm <- renderPlot({
   input$generar_time
   df <- datos_time_historicos()
-  if(is.null(df)) return(NULL)
+  if (is.null(df)) return(NULL)
+  if (!any(c("pm10", "pm2.5") %in% names(df))) return(NULL)
   
-  message("Columnas disponibles: ", paste(names(df), collapse = ", "))
-  message("Contaminantes PM encontrados: ", paste(intersect(c("pm10", "pm2.5"), names(df)), collapse = ", "))
-  
-  if(!any(c("pm10", "pm2.5") %in% names(df))) return(NULL)
-  plot_time_variation_pm(data=df)
-  res <- plot_time_variation_pm(data = df)
-  print(res)
+  plot_time_variation_pm(data = df)
 })
 
+# 3. Gráfica aparte: O3 y NO2
 output$time_variation_o3no2 <- renderPlot({
   input$generar_time
   df <- datos_time_historicos()
-  if(is.null(df)) return(NULL)
-  if(!any(c("ozono", "no2") %in% names(df))) return(NULL)
-  plot_time_variation_o3no2(data=df)
-  res <- plot_time_variation_o3no2(data = df)
-  print(res)
+  if (is.null(df)) return(NULL)
+  if (!any(c("ozono", "o3", "no2") %in% tolower(names(df)))) return(NULL)
+  
+  plot_time_variation_o3no2(data = df)
 })
 
 observeEvent(input$btn_analizar_tv, {
@@ -490,9 +538,10 @@ observeEvent(input$btn_analizar_tv, {
   datos_json <- jsonlite::toJSON(datos_df)
   
   tryCatch({
-    api_key <- Sys.getenv("GEMINI_API_KEY")
-    url_ia <- Sys.getenv("GEMINI_API_URL")
-  
+    api_key <- Sys.getenv("GEMINI_API_KEY")    
+    # URL MODIFICADA (Usando gemini-pro que es la ruta más compatible)
+    url_ia <- GEMINI_URL
+
     
     # Construcción manual del cuerpo para asegurar compatibilidad total
     cuerpo <- list(
@@ -741,7 +790,9 @@ observeEvent(input$btn_analizar_rp, {
       list(trimestre = q_label, datos = resumen)
       
     }, error = function(e) {
-      list(trimestre = q_label, error = e$message)
+      detalle <- tryCatch(httr2::resp_body_string(e$resp), error = function(x) "sin detalle")
+      message("Gemini respondió: ", detalle)          # <- nueva
+      texto_analisis_ia_rp(paste("Error al conectar con Gemini:", e$message))
     })
   }
   
@@ -773,7 +824,8 @@ observeEvent(input$btn_analizar_rp, {
   #Llamada a Gemini
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    url_ia <- Sys.getenv("GEMINI_API_URL")
+    url_ia <- GEMINI_URL
+
     
     prompt_texto <- paste0(
       "Eres un experto en calidad del aire de Bogotá. ",
@@ -1009,7 +1061,7 @@ observeEvent(input$btn_analizar_cor, {
   
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    url_ia <- Sys.getenv("GEMINI_API_URL")
+    url_ia <- GEMINI_URL
     
     # Construcción manual del cuerpo para asegurar compatibilidad total
     cuerpo <- list(
@@ -1142,6 +1194,8 @@ output$control_gif_ui <- renderUI({
 
 
 observeEvent(input$generar_gif, {
+  p_sel <- input$pollutant_gif
+  req(p_sel)
   
   withProgress(message = "Descargando últimas 24 horas...", value = 0, {
     
@@ -1194,7 +1248,7 @@ observeEvent(input$generar_gif, {
         df_est <- datos_24h %>% filter(site == est)
         if(nrow(df_est) == 0) return(NULL)
         
-        iboca <- calcular_iboca_horario(df_est, h)
+        iboca <- calcular_iboca_horario(df_est, h, contaminante = p_sel)   # <- cambio
         
         data.frame(
           hora  = format(h, "%Y-%m-%d %H:00"),
@@ -1282,8 +1336,8 @@ observeEvent(input$generar_gif, {
         ) +
         coord_sf(xlim = c(-74.28, -73.98), ylim = c(4.48, 4.82), expand = FALSE) +
         labs(
-          title    = "Calidad del Aire en Bogotá - Últimas 24 Horas",
-          subtitle = paste("Hora:", h)
+          title    = paste("Calidad del Aire en Bogotá -", toupper(p_sel)),
+          subtitle = paste0("Hora: ", h, " | Estaciones: ", nrow(df_h))
         ) +
         theme_void() +
         theme(
@@ -1495,7 +1549,7 @@ observeEvent(input$btn_analizar_scatter,{
   
   tryCatch({
     api_key <- Sys.getenv("GEMINI_API_KEY")
-    url_ia <- Sys.getenv("GEMINI_API_URL")
+    url_ia <- GEMINI_URL
     
     cuerpo <- list(
       contents = list(

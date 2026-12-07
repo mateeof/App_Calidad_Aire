@@ -7,6 +7,7 @@ ui_gif_maker <- nav_panel_hidden(
       title = "Mapa GIF contaminacion de Bogota",
       bg = "#FFFDE7", 
       
+      selectInput("pollutant_gif", "Contaminante:", choices = NULL),
       # Botón dinámico que cambiará a mensaje de carga
       div(class="text-center mb-3",
           uiOutput("control_gif_ui")),
