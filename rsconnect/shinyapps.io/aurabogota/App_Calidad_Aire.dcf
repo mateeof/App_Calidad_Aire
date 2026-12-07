@@ -6,6 +6,6 @@ server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 18600627
 appGuid:
-bundleId: 12913520
+bundleId: 12915548
 url: https://aurabogota.shinyapps.io/App_Calidad_Aire/
 version: 1
